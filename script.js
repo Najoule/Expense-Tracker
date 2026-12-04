@@ -30,6 +30,21 @@ const filterDateBtn = document.querySelector("#filter-date-btn");
 
 const clearDateFilterBtn = document.getElementById("clearDateFilterBtn");
 
+const searchExpensesInput = document.getElementById("search-expenses");
+function searchExpenses() {
+
+    const searchText = searchExpensesInput.value.toLowerCase();
+
+    const filteredExpenses = expenses.filter(function(expense) {
+
+        return expense.description.toLowerCase().includes(searchText);
+
+    });
+
+    renderExpenses(filteredExpenses);
+
+}
+
 console.log(filterDateInput);
 console.log(filterDateBtn);
 
@@ -327,4 +342,9 @@ clearDateFilterBtn.addEventListener("click", function() {
     filterDateInput.value = "";
 
     renderExpenses();
+});
+
+searchExpensesInput.addEventListener("input", function() {
+    
+    searchExpenses();
 });
