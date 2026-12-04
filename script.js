@@ -24,6 +24,15 @@ const sortNewestToOldestBtn = document.querySelector("#sort-newest-to-oldest-btn
 
 const soertOldestToNewestBtn = document.querySelector("#sort-oldest-to-newest-btn");
 
+const filterDateInput = document.querySelector("#filter-date");
+
+const filterDateBtn = document.querySelector("#filter-date-btn");
+
+const clearDateFilterBtn = document.getElementById("clearDateFilterBtn");
+
+console.log(filterDateInput);
+console.log(filterDateBtn);
+
 function calculateTotal() {
 
     let total = 0;
@@ -86,8 +95,11 @@ function createExpenseRow(expense) {
 
         descriptionInput.value = expense.description;
         amountInput.value = expense.amount;
+        filterDateInput,value = expense.date.split("T")[0];
 
         editButton.textContent = "Save";
+
+        
 
     } else {
 
@@ -117,6 +129,7 @@ function createExpenseRow(expense) {
 
     expense.description = descriptionInput.value;
     expense.amount = amount;
+    expense.date = new Date(filterDateInput.value).toISOString();
 
     localStorage.setItem("expenses", JSON.stringify(expenses));
 
@@ -138,11 +151,11 @@ function createExpenseRow(expense) {
     return row;
 }
 
-function renderExpenses() {
+function renderExpenses(expensesToRender = expenses) {
 
     expenseList.innerHTML = "";
     
-    expenses.forEach(function(expense) {
+    expensesToRender.forEach(function(expense) {
 
         const row = createExpenseRow(expense);
 
@@ -150,11 +163,13 @@ function renderExpenses() {
 
     });
 
-    const total = calculateTotal();
+    const total = expensesToRender.reduce(function(sum, expense) {
+        return sum + expense.amount;
+    }, 0);
 
     totalDisplay.textContent = `Total: $${total.toFixed(2)}`;
     expenseCountDisplay.textContent =
-        `You have ${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"}`;
+        `You have ${expensesToRender.length} ${expensesToRender.length === 1 ? "expense" : "expenses"}`;
 }
 
 function sortExpensesHighToLow() {
@@ -283,3 +298,33 @@ function sortExpensesOldesttoNewest() {
 
     renderExpenses();
 }
+
+function filterExpensesByDate() {
+    const selectedDate = filterDateInput.value;
+
+    const filteredExpenses = expenses.filter(expense => {
+        return new Date(expense.date).toLocaleDateString() ===
+            new Date(selectedDate).toLocaleDateString();
+    });
+
+    renderExpenses(filteredExpenses);
+}
+
+filterDateBtn.addEventListener("click", function() {
+
+    const selectedDate = filterDateInput.value;
+
+    const filteredExpenses = expenses.filter(function(expense) {
+        return expense.date === selectedDate;
+    });
+
+
+    filterExpensesByDate(filteredExpenses);
+});
+
+clearDateFilterBtn.addEventListener("click", function() {
+
+    filterDateInput.value = "";
+
+    renderExpenses();
+});
